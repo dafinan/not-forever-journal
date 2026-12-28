@@ -38,6 +38,9 @@
   h2 { font-size: 30px; }
   em { font-style: italic; }
   .tagline { color: var(--ink-soft); margin: 6px 0 24px; }
+  .intro { font-family: var(--serif); font-size: 21px; line-height: 1.35; margin: 0 0 24px; }
+  .intro p { margin: 0 0 12px; }
+  .intro .sig { font-style: italic; color: var(--ink-soft); }
   .label {
     font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
     color: var(--ink-soft); margin: 28px 0 10px;
@@ -284,6 +287,14 @@
       el("h1", { html: "Not <em>Forever</em>" }),
       el("p", { class: "tagline", text: "Things suck now. Not forever." })
     ];
+    if (!standalone || !list.length) {
+      kids.push(el("div", { class: "intro" }, [
+        el("p", { text: "Sometimes, when I’m in the middle of something difficult, I forget how many difficult things I’ve already gotten through." }),
+        el("p", { text: "I made this little journal to remind myself." }),
+        el("p", { text: "Write down what’s happening today. Come back in a week, and again in a few months. See what changed." }),
+        el("p", { class: "sig", text: "— Dafina" })
+      ]));
+    }
     if (!standalone) {
       kids.push(el("div", { class: "note", html:
         "<strong>Add this to your Home Screen first.</strong> Your pages are stored only on " +
@@ -308,7 +319,7 @@
     if (!list.length) kids.push(el("div", { class: "empty", text: "Nothing here yet. Let it out." }));
     kids.push(el("footer", {}, [
       el("p", { class: "muted", text: "Private to this phone. Nothing is sent anywhere." }),
-      el("p", { class: "muted", style: "font-size:11px;opacity:.6", text: "Version 4" }),
+      el("p", { class: "muted", style: "font-size:11px;opacity:.6", text: "Version 5" }),
       el("button", { class: "btn ghost", style: "margin:14px 0 10px", text: "Share Not Forever with a friend", onclick: shareApp }),
       el("button", { class: "link", text: "Save a backup", onclick: exportBackup }),
       document.createTextNode("  ·  "),
