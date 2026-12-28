@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Not Forever//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:2028-07-21-week@notforever
+DTSTAMP:20261228T000000Z
+DTSTART:20280728T090000
+DTEND:20280728T091500
+SUMMARY:Not Forever: one week later
+DESCRIPTION:Open Not Forever from your Home Screen and return to your July 21\, 2028 page. How do you feel now\, a week later? Does it feel less intense?
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Not Forever: one week later
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2028-07-21-3mo@notforever
+DTSTAMP:20261228T000000Z
+DTSTART:20281021T090000
+DTEND:20281021T091500
+SUMMARY:Not Forever: 3 months later
+DESCRIPTION:Open Not Forever from your Home Screen and return to your July 21\, 2028 page. What is the best thing that came from it\, and why are you glad it happened?
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Not Forever: 3 months later
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -193,8 +193,14 @@
         }
       } catch (err) { /* fall through */ }
     }
-    // Opening the calendar data directly is what makes iPhone show its "Add to Calendar" sheet.
-    window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    // A real calendar file on the site is what makes iPhone show its "Add to Calendar" sheet.
+    var c = new Date(e.created);
+    var ymd = c.getFullYear() + "-" + pad(c.getMonth() + 1) + "-" + pad(c.getDate());
+    if (ymd >= "2026-12-01" && ymd <= "2029-12-31") {
+      window.location.href = "ics/" + ymd + "-" + e.months + ".ics";
+    } else {
+      window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    }
     setTimeout(render, 500);
   }
 
@@ -288,6 +294,7 @@
     if (!list.length) kids.push(el("div", { class: "empty", text: "Nothing here yet. Let it out." }));
     kids.push(el("footer", {}, [
       el("p", { class: "muted", text: "Private to this phone. Nothing is sent anywhere." }),
+      el("p", { class: "muted", style: "font-size:11px;opacity:.6", text: "Version 3" }),
       el("button", { class: "link", text: "Save a backup", onclick: exportBackup }),
       document.createTextNode("  ·  "),
       el("button", { class: "link", text: "Restore a backup", onclick: function () { document.getElementById("importFile").click(); } })
