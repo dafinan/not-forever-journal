@@ -181,22 +181,21 @@
       "END:VCALENDAR"
     ].join("\r\n");
   }
-  function addToCalendar(e) {
+  function addToCalendar(e, viaShare) {
     var ics = buildIcs(e);
-    var done = function () { update(e.id, function (x) { x.reminded = true; }); render(); };
-    try {
-      var file = new File([ics], "not-forever-reminders.ics", { type: "text/calendar" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({ files: [file] }).then(done, function () {});
-        return;
-      }
-    } catch (err) { /* fall through */ }
-    var a = el("a", {
-      href: "data:text/calendar;charset=utf-8," + encodeURIComponent(ics),
-      download: "not-forever-reminders.ics"
-    });
-    document.body.appendChild(a); a.click(); a.remove();
-    done();
+    update(e.id, function (x) { x.reminded = true; });
+    if (viaShare) {
+      try {
+        var file = new File([ics], "not-forever-reminders.ics", { type: "text/calendar" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file] }).catch(function () {});
+          return;
+        }
+      } catch (err) { /* fall through */ }
+    }
+    // Opening the calendar data directly is what makes iPhone show its "Add to Calendar" sheet.
+    window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    setTimeout(render, 500);
   }
 
   /* ---------- backup ---------- */
@@ -383,6 +382,10 @@
       }));
       kids.push(el("p", { class: "muted", style: "text-align:center;margin-top:8px",
         text: "Two alerts: " + fmt(weekDue(e)) + " and " + fmt(laterDue(e)) + "." }));
+      if (e.reminded) kids.push(el("div", { style: "text-align:center" }, [
+        el("button", { class: "link", text: "Didn't work? Send the reminder file another way",
+          onclick: function () { addToCalendar(e, true); } })
+      ]));
     }
     kids.push(followUp(e, "week", weekDue(e),
       "How do you feel now, a week later? Does it feel less intense?",
