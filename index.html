@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Not Forever</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Not Forever">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ECEADB">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #ECEADB;
+    --paper: #F6F4EA;
+    --oxblood: #642503;
+    --ink-soft: #8A5A45;
+    --terracotta: #C08B6E;
+    --line: #D9D4BF;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: "DM Sans", -apple-system, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--cream); color: var(--oxblood); }
+  body {
+    font-family: var(--sans); font-size: 16px; line-height: 1.5;
+    padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 40px);
+    min-height: 100vh;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  h1, h2 { font-family: var(--serif); font-weight: 500; margin: 0; line-height: 1.1; }
+  h1 { font-size: 44px; letter-spacing: -0.01em; }
+  h2 { font-size: 30px; }
+  em { font-style: italic; }
+  .tagline { color: var(--ink-soft); margin: 6px 0 24px; }
+  .label {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--ink-soft); margin: 28px 0 10px;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .btn {
+    display: block; width: 100%; padding: 15px 18px; border-radius: 999px;
+    border: 1px solid var(--oxblood); background: var(--oxblood); color: var(--cream);
+    font-weight: 500; font-size: 16px; text-align: center;
+  }
+  .btn.ghost { background: transparent; color: var(--oxblood); }
+  .btn:disabled { opacity: 0.4; }
+  .link { background: none; border: 0; padding: 8px 0; color: var(--ink-soft); text-decoration: underline; font-size: 14px; }
+  .back { background: none; border: 0; padding: 8px 0; margin-bottom: 12px; color: var(--ink-soft); font-size: 15px; }
+  .card {
+    display: block; width: 100%; text-align: left; background: var(--paper);
+    border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 10px;
+  }
+  .card .date { font-family: var(--serif); font-size: 22px; }
+  .card .snip {
+    color: var(--ink-soft); font-size: 14px; margin-top: 2px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card .status { font-size: 12px; margin-top: 8px; color: var(--ink-soft); }
+  .card.due { border-color: var(--terracotta); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--terracotta); margin-right: 6px; }
+  textarea {
+    width: 100%; min-height: 200px; padding: 16px; border-radius: 16px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--oxblood);
+    font: inherit; font-size: 17px; line-height: 1.55; resize: vertical;
+  }
+  textarea:focus { outline: 2px solid var(--terracotta); outline-offset: 1px; }
+  textarea::placeholder { color: #B79C8C; }
+  .seg { display: flex; gap: 8px; margin-bottom: 20px; }
+  .seg button {
+    flex: 1; padding: 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; font-size: 15px;
+  }
+  .seg button[aria-pressed="true"] { border-color: var(--oxblood); background: var(--oxblood); color: var(--cream); }
+  .written { white-space: pre-wrap; font-size: 17px; line-height: 1.6; }
+  .section { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 4px; }
+  .prompt { font-family: var(--serif); font-size: 24px; line-height: 1.2; margin: 0 0 12px; }
+  .muted { color: var(--ink-soft); font-size: 14px; }
+  .note {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; font-size: 14px; color: var(--ink-soft); margin-bottom: 20px;
+  }
+  .note strong { color: var(--oxblood); font-weight: 600; }
+  .stack > * + * { margin-top: 10px; }
+  .empty { text-align: center; color: var(--ink-soft); padding: 36px 10px; font-family: var(--serif); font-size: 22px; font-style: italic; }
+  footer { margin-top: 44px; text-align: center; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<input type="file" id="importFile" accept="application/json,.json">
+
+<script>
+(function () {
+  "use strict";
+  var KEY = "notforever.entries.v1";
+  var app = document.getElementById("app");
+  var DAY = 86400000;
+
+  /* ---------- storage ---------- */
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
+  }
+  function save(list) { localStorage.setItem(KEY, JSON.stringify(list)); }
+  function find(id) { return load().filter(function (e) { return e.id === id; })[0]; }
+  function update(id, fn) {
+    var list = load();
+    list.forEach(function (e) { if (e.id === id) fn(e); });
+    save(list);
+  }
+
+  /* ---------- dates ---------- */
+  function weekDue(e) { return new Date(e.created + 7 * DAY); }
+  function laterDue(e) {
+    var d = new Date(e.created);
+    var day = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + e.months);
+    var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return d;
+  }
+  function fmt(d) {
+    return new Date(d).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  }
+  function isDue(e) {
+    var now = Date.now();
+    return (!e.week && weekDue(e) <= now) || (!e.later && laterDue(e) <= now);
+  }
+
+  /* ---------- tiny DOM helper (text only, never markup from entries) ---------- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k]; // static strings only
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function go(hash) { location.hash = hash; }
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+  /* ---------- calendar reminders (.ics) ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function icsDate(d) {
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T090000";
+  }
+  function icsEnd(d) {
+    return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "T091500";
+  }
+  function buildIcs(e) {
+    var when = fmt(e.created).replace(/,/g, "\\,");
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    function ev(d, uid, title, desc) {
+      return [
+        "BEGIN:VEVENT", "UID:" + uid + "@notforever", "DTSTAMP:" + stamp,
+        "DTSTART:" + icsDate(d), "DTEND:" + icsEnd(d),
+        "SUMMARY:" + title, "DESCRIPTION:" + desc,
+        "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + title, "TRIGGER:PT0M", "END:VALARM",
+        "END:VEVENT"
+      ].join("\r\n");
+    }
+    return [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Not Forever//EN", "CALSCALE:GREGORIAN",
+      ev(weekDue(e), e.id + "-week", "Not Forever: one week later",
+        "Open Not Forever from your Home Screen and return to your " + when +
+        " page. How do you feel now\\, a week later? Does it feel less intense?"),
+      ev(laterDue(e), e.id + "-later", "Not Forever: " + e.months + " months later",
+        "Open Not Forever from your Home Screen and return to your " + when +
+        " page. What is the best thing that came from it\\, and why are you glad it happened?"),
+      "END:VCALENDAR"
+    ].join("\r\n");
+  }
+  function addToCalendar(e) {
+    var ics = buildIcs(e);
+    var done = function () { update(e.id, function (x) { x.reminded = true; }); render(); };
+    try {
+      var file = new File([ics], "not-forever-reminders.ics", { type: "text/calendar" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).then(done, function () {});
+        return;
+      }
+    } catch (err) { /* fall through */ }
+    var a = el("a", {
+      href: "data:text/calendar;charset=utf-8," + encodeURIComponent(ics),
+      download: "not-forever-reminders.ics"
+    });
+    document.body.appendChild(a); a.click(); a.remove();
+    done();
+  }
+
+  /* ---------- backup ---------- */
+  function exportBackup() {
+    var data = JSON.stringify({ app: "not-forever", version: 1, entries: load() }, null, 2);
+    var name = "not-forever-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    try {
+      var file = new File([data], name, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function () {});
+        return;
+      }
+    } catch (err) { /* fall through */ }
+    var a = el("a", { href: URL.createObjectURL(new Blob([data], { type: "application/json" })), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  document.getElementById("importFile").addEventListener("change", function (ev) {
+    var f = ev.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var incoming = JSON.parse(r.result).entries;
+        if (!Array.isArray(incoming)) throw new Error("bad file");
+        var list = load();
+        var have = {};
+        list.forEach(function (e) { have[e.id] = true; });
+        var added = 0;
+        incoming.forEach(function (e) {
+          if (e && e.id && typeof e.text === "string" && typeof e.created === "number" && !have[e.id]) {
+            list.push(e); added++;
+          }
+        });
+        save(list);
+        alert(added + " page" + (added === 1 ? "" : "s") + " restored.");
+        render();
+      } catch (err) { alert("That file isn't a Not Forever backup."); }
+      ev.target.value = "";
+    };
+    r.readAsText(f);
+  });
+
+  /* ---------- views ---------- */
+  function statusText(e) {
+    var now = Date.now();
+    if (!e.week) return weekDue(e) <= now ? "Ready for your one-week look back" : "Look back on " + fmt(weekDue(e));
+    if (!e.later) return laterDue(e) <= now ? "Ready: what good came from it?" : "Next look back on " + fmt(laterDue(e));
+    return "Complete";
+  }
+  function card(e) {
+    var due = isDue(e);
+    var st = el("div", { class: "status" }, [due ? el("span", { class: "dot" }) : null]);
+    st.appendChild(document.createTextNode(statusText(e)));
+    return el("button", { class: "card" + (due ? " due" : ""), onclick: function () { go("#/e/" + e.id); } }, [
+      el("div", { class: "date", text: fmt(e.created) }),
+      el("div", { class: "snip", text: e.text }),
+      st
+    ]);
+  }
+
+  function viewHome() {
+    var list = load().sort(function (a, b) { return b.created - a.created; });
+    var due = list.filter(isDue);
+    var rest = list.filter(function (e) { return !isDue(e); });
+    var kids = [
+      el("h1", { html: "Not <em>Forever</em>" }),
+      el("p", { class: "tagline", text: "Things suck now. Not forever." })
+    ];
+    if (!standalone) {
+      kids.push(el("div", { class: "note", html:
+        "<strong>Add this to your Home Screen first.</strong> In Safari, tap Share, then " +
+        "“Add to Home Screen”, and always open it from that icon. Your pages are stored only " +
+        "on this phone, and that is what keeps them from being cleared." }));
+    }
+    kids.push(el("button", { class: "btn", text: "Write a new page", onclick: function () { go("#/new"); } }));
+    if (due.length) {
+      kids.push(el("div", { class: "label", text: "Ready to revisit" }));
+      due.forEach(function (e) { kids.push(card(e)); });
+    }
+    if (rest.length) {
+      kids.push(el("div", { class: "label", text: "Your pages" }));
+      rest.forEach(function (e) { kids.push(card(e)); });
+    }
+    if (!list.length) kids.push(el("div", { class: "empty", text: "Nothing here yet. Let it out." }));
+    kids.push(el("footer", {}, [
+      el("p", { class: "muted", text: "Private to this phone. Nothing is sent anywhere." }),
+      el("button", { class: "link", text: "Save a backup", onclick: exportBackup }),
+      document.createTextNode("  ·  "),
+      el("button", { class: "link", text: "Restore a backup", onclick: function () { document.getElementById("importFile").click(); } })
+    ]));
+    return kids;
+  }
+
+  var draft = { text: "", months: 3 };
+  function viewNew() {
+    var ta = el("textarea", { placeholder: "What's going on? All of it. Nobody else will read this.", "aria-label": "What's going on" });
+    ta.value = draft.text;
+    var saveBtn = el("button", { class: "btn", text: "Save this page" });
+    saveBtn.disabled = !draft.text.trim();
+    ta.addEventListener("input", function () { draft.text = ta.value; saveBtn.disabled = !ta.value.trim(); });
+    var b3 = el("button", { text: "3 months", "aria-pressed": String(draft.months === 3) });
+    var b6 = el("button", { text: "6 months", "aria-pressed": String(draft.months === 6) });
+    function pick(m) {
+      draft.months = m;
+      b3.setAttribute("aria-pressed", String(m === 3));
+      b6.setAttribute("aria-pressed", String(m === 6));
+    }
+    b3.addEventListener("click", function () { pick(3); });
+    b6.addEventListener("click", function () { pick(6); });
+    saveBtn.addEventListener("click", function () {
+      var e = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        created: Date.now(), text: ta.value.trim(), months: draft.months
+      };
+      var list = load(); list.push(e); save(list);
+      draft = { text: "", months: 3 };
+      go("#/e/" + e.id);
+    });
+    return [
+      el("button", { class: "back", text: "← Back", onclick: function () { go("#/"); } }),
+      el("div", { class: "label", style: "margin-top:0", text: fmt(Date.now()) }),
+      el("h2", { html: "Let it <em>out</em>" }),
+      el("div", { style: "height:16px" }),
+      ta,
+      el("div", { class: "label", text: "One week from now you'll look back. Then again in" }),
+      el("div", { class: "seg" }, [b3, b6]),
+      saveBtn
+    ];
+  }
+
+  function followUp(e, field, due, prompt, placeholder) {
+    var box = el("div", { class: "section" });
+    var ready = due <= Date.now();
+    box.appendChild(el("div", { class: "label", text: (field === "week" ? "One week later" : e.months + " months later") + " · " + fmt(due) }));
+    box.appendChild(el("p", { class: "prompt", text: prompt }));
+    if (e[field]) {
+      box.appendChild(el("div", { class: "written", text: e[field].text }));
+      box.appendChild(el("p", { class: "muted", text: "Written " + fmt(e[field].at) }));
+      return box;
+    }
+    function open() {
+      var ta = el("textarea", { placeholder: placeholder, style: "min-height:140px", "aria-label": prompt });
+      var btn = el("button", { class: "btn", text: "Save" });
+      btn.disabled = true;
+      ta.addEventListener("input", function () { btn.disabled = !ta.value.trim(); });
+      btn.addEventListener("click", function () {
+        update(e.id, function (x) { x[field] = { text: ta.value.trim(), at: Date.now() }; });
+        render();
+      });
+      return el("div", { class: "stack" }, [ta, btn]);
+    }
+    if (ready) { box.appendChild(open()); return box; }
+    var early = el("button", { class: "link", text: "Write it now anyway" });
+    early.addEventListener("click", function () { early.replaceWith(open()); });
+    box.appendChild(el("p", { class: "muted", text: "This opens on " + fmt(due) + "." }));
+    box.appendChild(early);
+    return box;
+  }
+
+  function viewEntry(id) {
+    var e = find(id);
+    if (!e) return [
+      el("button", { class: "back", text: "← Back", onclick: function () { go("#/"); } }),
+      el("div", { class: "empty", text: "That page isn't on this phone." })
+    ];
+    var kids = [
+      el("button", { class: "back", text: "← All pages", onclick: function () { go("#/"); } }),
+      el("h2", { text: fmt(e.created) }),
+      el("div", { style: "height:14px" }),
+      el("div", { class: "written", text: e.text })
+    ];
+    if ((!e.week || !e.later) && laterDue(e) > Date.now()) {
+      kids.push(el("div", { style: "height:20px" }));
+      kids.push(el("button", {
+        class: "btn" + (e.reminded ? " ghost" : ""),
+        text: e.reminded ? "Add the reminders again" : "Add reminders to my Calendar",
+        onclick: function () { addToCalendar(e); }
+      }));
+      kids.push(el("p", { class: "muted", style: "text-align:center;margin-top:8px",
+        text: "Two alerts: " + fmt(weekDue(e)) + " and " + fmt(laterDue(e)) + "." }));
+    }
+    kids.push(followUp(e, "week", weekDue(e),
+      "How do you feel now, a week later? Does it feel less intense?",
+      "How it feels today…"));
+    kids.push(followUp(e, "later", laterDue(e),
+      "What's the best thing that came from this, and why are you glad it happened?",
+      "The good that came from it…"));
+    kids.push(el("footer", {}, [
+      el("button", { class: "link", text: "Delete this page", onclick: function () {
+        if (confirm("Delete this page for good? This can't be undone.")) {
+          save(load().filter(function (x) { return x.id !== e.id; }));
+          go("#/");
+        }
+      } })
+    ]));
+    return kids;
+  }
+
+  function render() {
+    var h = location.hash || "#/";
+    var kids = h === "#/new" ? viewNew() : h.indexOf("#/e/") === 0 ? viewEntry(h.slice(4)) : viewHome();
+    app.textContent = "";
+    kids.forEach(function (k) { if (k) app.appendChild(k); });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", render);
+  render();
+})();
+</script>
+</body>
+</html>

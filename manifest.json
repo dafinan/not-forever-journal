@@ -1,0 +1,9 @@
+{
+  "name": "Not Forever",
+  "short_name": "Not Forever",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ECEADB",
+  "theme_color": "#ECEADB",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
