@@ -267,9 +267,15 @@
     ];
     if (!standalone) {
       kids.push(el("div", { class: "note", html:
-        "<strong>Add this to your Home Screen first.</strong> In Safari, tap Share, then " +
-        "“Add to Home Screen”, and always open it from that icon. Your pages are stored only " +
-        "on this phone, and that is what keeps them from being cleared." }));
+        "<strong>Add this to your Home Screen first.</strong> Your pages are stored only on " +
+        "this phone, and this is what keeps them from being cleared." +
+        "<ol style='margin:10px 0 0;padding-left:20px'>" +
+        "<li>Make sure you are in the Safari app, not a link opened inside Messages or another app.</li>" +
+        "<li>Tap the Share button, the square with an arrow pointing up. If you don't see it, " +
+        "tap the ••• button at the bottom of the screen first, then Share.</li>" +
+        "<li>Scroll down the list and tap “Add to Home Screen”. If it isn't there, tap " +
+        "“Edit Actions” at the bottom of the list and add it.</li>" +
+        "<li>Tap Add, then always open Not Forever from that icon.</li></ol>" }));
     }
     kids.push(el("button", { class: "btn", text: "Write a new page", onclick: function () { go("#/new"); } }));
     if (due.length) {
