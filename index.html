@@ -244,6 +244,20 @@
     r.readAsText(f);
   });
 
+  /* ---------- share the app (the link only, never any pages) ---------- */
+  function shareApp() {
+    var url = location.origin + location.pathname;
+    var text = "A private journal for the days when things suck. You write it out, then it reminds you " +
+      "to look back a week later and a few months later. Open it in Safari and add it to your Home Screen.";
+    if (navigator.share) {
+      navigator.share({ title: "Not Forever", text: text, url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { alert("Link copied."); }, function () { prompt("Copy this link:", url); });
+    } else {
+      prompt("Copy this link:", url);
+    }
+  }
+
   /* ---------- views ---------- */
   function statusText(e) {
     var now = Date.now();
@@ -294,7 +308,8 @@
     if (!list.length) kids.push(el("div", { class: "empty", text: "Nothing here yet. Let it out." }));
     kids.push(el("footer", {}, [
       el("p", { class: "muted", text: "Private to this phone. Nothing is sent anywhere." }),
-      el("p", { class: "muted", style: "font-size:11px;opacity:.6", text: "Version 3" }),
+      el("p", { class: "muted", style: "font-size:11px;opacity:.6", text: "Version 4" }),
+      el("button", { class: "btn ghost", style: "margin:14px 0 10px", text: "Share Not Forever with a friend", onclick: shareApp }),
       el("button", { class: "link", text: "Save a backup", onclick: exportBackup }),
       document.createTextNode("  ·  "),
       el("button", { class: "link", text: "Restore a backup", onclick: function () { document.getElementById("importFile").click(); } })
